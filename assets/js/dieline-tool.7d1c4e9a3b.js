@@ -129,18 +129,6 @@
       'دایلاین جعبه به ابعاد ورق ' + fa(geo.width) + ' در ' + fa(geo.height) + ' میلی‌متر" xmlns="http://www.w3.org/2000/svg">' + out + '</svg>';
   }
 
-  // Standalone file in real millimetres (cut + fold layers, no text).
-  function fileSVG(geo, title) {
-    var m = 5, w = geo.width + 2 * m, h = geo.height + 2 * m;
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<svg xmlns="http://www.w3.org/2000/svg" width="' + r1(w) + 'mm" height="' + r1(h) + 'mm" viewBox="0 0 ' + r1(w) + ' ' + r1(h) + '">\n' +
-      '<title>' + title + '</title>\n' +
-      '<g transform="translate(' + m + ' ' + m + ')" fill="none" stroke-linejoin="round" stroke-linecap="round">\n' +
-      '<path id="fold" d="' + geo.folds + '" stroke="#fe8501" stroke-width="0.3" stroke-dasharray="3 2"/>\n' +
-      '<path id="cut" d="' + geo.outline + '" stroke="#0b3a78" stroke-width="0.3"/>\n' +
-      '</g>\n</svg>\n';
-  }
-
   function stats(geo) {
     var area = geo.width * geo.height / 100; // cm2
     var rows = [
@@ -153,7 +141,7 @@
     return rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
   }
 
-  var api = { parseNum: parseNum, geometry: geometry, drawing: drawing, fileSVG: fileSVG, stats: stats, fa: fa };
+  var api = { parseNum: parseNum, geometry: geometry, drawing: drawing, stats: stats, fa: fa };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
 
   // ---- page wiring ----
@@ -163,9 +151,8 @@
   var canvas = document.getElementById('dl-canvas');
   var statsEl = document.getElementById('dl-stats');
   var errEl = document.getElementById('dl-err');
-  var btn = document.getElementById('dl-download');
   var inputs = ['dl-L', 'dl-W', 'dl-H', 'dl-t'].map(function (id) { return document.getElementById(id); });
-  var last = null, pending = false;
+  var pending = false;
 
   function showError(msg, bad) {
     inputs.forEach(function (i) { i.removeAttribute('aria-invalid'); });
@@ -189,10 +176,8 @@
     }
     showError('');
     var geo = geometry({ L: L, W: W, H: H, t: t, style: form.elements.style.value });
-    last = { geo: geo, name: 'dieline-' + [L, W, H].join('x') + '.svg' };
     canvas.innerHTML = drawing(geo);
     statsEl.innerHTML = stats(geo);
-    btn.disabled = false;
   }
 
   function schedule() {
@@ -204,15 +189,5 @@
   form.addEventListener('input', schedule);
   form.addEventListener('change', schedule);
   form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
-  btn.addEventListener('click', function () {
-    if (!last) return;
-    var svg = fileSVG(last.geo, 'Dieline ' + last.name);
-    var blob = new Blob([svg], { type: 'image/svg+xml' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = last.name;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  });
   render();
 })(this);
