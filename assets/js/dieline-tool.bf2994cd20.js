@@ -104,6 +104,7 @@
     out += '<path class="dl-panel" d="' + geo.outline + '"/>';
     out += '<path class="dl-fold" d="' + geo.folds + '"/>';
     out += '<path class="dl-cut" d="' + geo.outline + '"/>';
+    out += '<path class="dl-hit" d="' + geo.outline + '"/>';
     // dimensions
     out += '<g class="dl-dim" style="font-size:' + fs + 'px">';
     var d = '';
